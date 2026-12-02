@@ -8,3 +8,6 @@ results/*.zip
 # Datasets supplied outside the authors' repository (see extra_data/README.md); not committed.
 extra_data/*
 !extra_data/README.md
+
+# Demonstration results packed by exp/run_demo.py pack; copied between machines, not committed.
+demo_results_*.tgz

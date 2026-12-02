@@ -33,12 +33,18 @@ exp/
   plot_e3.py       E3 figures (paper Figs. 2, 7, 8)
   plot_e4_e5.py    E4/E5 tables and figures (paper Fig. 9, Tabs. 5-6)
   plot_deck.py     the same results as slide-sized figures for the team's deck (Vietnamese labels)
+  run_demo.py      poster demonstrations D-W1, D-W2 (experiments designed for the two weaknesses), resumable
+  summarize_demo.py  demonstration tables and results/summary/poster_numbers.json
+  plot_poster.py   poster figures (Vietnamese labels)
+  log_wandb.py     upload runs and summaries to a public Weights & Biases project
+java/src/          three small classes for the demonstrations, compiled against the pinned MOA jar
 requirements.txt   Python packages for E3 and the figures
 extra_data/        datasets not in the authors' repository, added when available (see below)
 results/
   raw/             one folder per run or task (not committed)
   summary/         tables (CSV and Markdown)
-  figures/         PNG figures; figures/deck/ for the slides
+  figures/         PNG figures; figures/deck/ for the slides, figures/poster/ for the poster
+  wandb_ledger.json  W&B run links of everything uploaded (the poster cites these)
 ```
 
 ## Running everything on one machine
@@ -177,6 +183,8 @@ exp/run_matrix.py --exp E5 --datasets abalone --seeds 1 --jobs 4` runs one small
 | `figures/fig2_*.png`, `fig7_*.png`, `fig8_*.png` | Like paper Figs. 2, 7, 8; grey lines are the authors' curves. In Fig. 7, Friedman panels without runs of ours are shaded and drawn from the authors' results. `*_authors.png` are drawn from the authors' committed results only |
 | `summary/E4_table.md`, `E4_grid.csv`, `figures/fig9_lr_feature.png` | Like paper Fig. 9: average R̄² and wall time per (learning rate, feature %) |
 | `summary/E5_table.md`, `E5_grid.csv`, `figures/fig10_steps_bagsize.png` | Like paper Tabs. 5-6 and Fig. 10: R̄² and wall time per (boosting steps, bag size), with avg and avgRank |
+| `summary/demo_w1.md`, `demo_w2_*.md`, `poster_numbers.json` | Poster demonstrations (see below) and every number the poster quotes, with its source |
+| `figures/poster/poster_*.png` | Poster figures: K-2 theory against E4, Oza(Sgbt) / Sgb(Oza) wall time against Tab. 4, and the demonstration results once they exist |
 | `figures/deck/deck_*.png` | Slide-sized versions for the deck, in its colours with Vietnamese labels: Figs. 4-5 (paper above, ours below), the E1 Δ heatmap, Figs. 6, 9, 10 with the paper's values as rings, and wall time / Tab. 4. Drawn at the size they take on a 20 × 11.25 in slide, transparent background; Arial when available (WSL or msttcorefonts), else DejaVu Sans |
 
 The figures use the paper's layout, with two changes for readability: the paper's twin-axis plots
@@ -239,6 +247,72 @@ follows the same protocol with the same MOA jar, driven through JPype:
 | E3 datasets | 10, including 3 drifting Friedman sets from split files | 7; the split files are not in their repository (added from `extra_data/` when supplied; until then Fig. 7 shows the authors' results for them, marked) |
 
 The learner strings, evaluators, seeds and the remaining JVM options are unchanged.
+
+## Poster: two weaknesses and the experiments designed for them
+
+The reproduction above runs the authors' code as it is. Reading that code next to the paper shows
+two places where they differ; the poster argues each one and tests it with an experiment built for it.
+These demonstrations run beside the reproduction (their own `results/raw/D-*` folders and W&B tags) and
+change nothing in it.
+
+**Weakness 1: the learning rate is used in training but not at prediction.** In
+`StreamingGradientBoostedTrees.SGBT`, training adds lr × (output of step m) to the running score before
+step m+1 computes its residual, but `getRawScoreForInstance` returns the plain sum of the step outputs,
+starting from 0. If every step fitted its target exactly, step m would output (1-lr)^m · y, so the
+prediction would be c · y with c = 1 + (1-lr) + ... + (1-lr)^9: 2.00 at lr 0.5, 0.67 at lr 1.5, 1 only
+at lr 1.0 (the paper's setting). R² would then be 1 - (c-1)² (1 + μ²/σ²), with μ, σ the target's mean
+and standard deviation. On the E4 runs this formula, which uses no model at all, correlates with the
+measured R̄² at r = 0.999 for lr 0.5 (11 datasets, 75 % features), which would explain the collapse at
+lr 0.5 in the paper's Fig. 9.
+- D-W1 (`run_demo.py w1`): the E4 Sgb(Oza) (10, 10) runs at 75 % features with MOA's prediction output
+  (`-o`), at lr 0.25, 0.5, 1.0, 1.5 on the 10 E4 datasets other than hyperA, seeds 1-5. It measures mean
+  prediction / mean target against c, and R² with every prediction multiplied by lr. Because the model
+  is trained exactly as before and its prediction starts from 0, lr × (logged prediction) is exactly
+  the prediction with lr applied: no change to the authors' code is needed.
+
+**Weakness 2: the paper's reason for the cost of Bag(Sgbt) does not match the code.** The paper (p. 14)
+says Oza(Sgbt) and Srp(Sgbt) are slow because the bagging λ causes per-instance multiple training
+iterations. In the code OzaBag draws k ~ Poisson(1) and makes one training call with weight k, and
+StreamingGradientBoostedTrees builds its sub-instances with weight 1, so k never reaches the trees:
+inside Oza(Sgbt), bagging only skips instances with k = 0. Both nestings then train their 100 trees
+about 10 · 10 · (1 - 1/e) ≈ 63 times per instance, yet Oza(Sgbt) takes 1.7-4.1 × the wall time of
+Sgb(Oza) on 12 of 13 datasets in E1 (1.9-3.4 × in the paper's Tab. 4).
+- D-W2(a) (`run_demo.py w2-count`): FIMTDD replaced by `CountingFIMTDD`, which counts training calls and
+  their weights and is otherwise FIMTDD (R̄² is unchanged). A first local check on abalone, seed 1: 63.27 calls per
+  instance in both nestings (theory 63.21); 41 % of the calls carry a weight other than 1 in
+  Sgb(Oza), none in Oza(Sgbt).
+- D-W2(b) (`run_demo.py w2-repeat`, an ablation): `RepeatByWeight` makes each Oza(Sgbt) member learn an
+  instance k times, the mechanism the paper describes. If that were the cost, this variant (about
+  1.58 × the training) would be the slow one. 6 small datasets, seeds 1-5, the two variants alternated.
+- D-W2(c) (`run_demo.py w2-profile`): Java Flight Recorder on both nestings, to see where the extra time
+  goes (for example, building sub-instances per member and step).
+
+```bash
+python3 exp/run_demo.py w1 --jobs 4            # 200 runs; --datasets / --seeds select a slice
+python3 exp/run_demo.py w2-count --datasets abalone bike House8L
+python3 exp/run_demo.py w2-repeat --jobs 2     # timing: keep the machine otherwise idle
+python3 exp/run_demo.py w2-profile --datasets abalone House8L
+python3 exp/run_demo.py w1 --status            # what is finished
+python3 exp/run_demo.py pack                   # results/raw/D-* as one archive for another machine
+```
+
+The whole set takes about 13 CPU-hours (estimated from the E4 and E1 wall times on the rented machine), so a laptop with
+4 parallel JVMs at `-Xmx2g` (3g for the Friedman datasets) is enough. hyperA is left out of D-W1 by
+default (about 50 min per run); `--datasets hyperA --seeds 1` adds it. After the runs,
+`bash exp/run_all.sh figures` writes the tables and poster figures, and `exp/log_wandb.py` uploads them.
+
+### Further limitations (not on the poster)
+
+- Seeds reach only the outermost learner. Inner learners keep their default seed 1, so in Sgb(Oza)
+  every boosting step's OzaBag draws the same Poisson sequence, and in Oza(Sgbt) all ten SGBT members
+  pick the same feature subspaces, in every seed. Diversity is lower than the text suggests.
+- SGBT one-hot encodes nominal attributes before passing them to FIMTDD, while FIMTDD on its own
+  ignores them. On DemandF and NZEnergy the SGBT-based methods therefore see features that the
+  FIMTDD, OzaReg and SrpReg baselines do not.
+- Memory was considered as a third weakness and dropped: peak resident memory in E1 does not grow with
+  the number of features (Oza(Sgbt): 1.4 GiB on DemandF with 110 one-hot columns, 4.3 GiB on
+  FriedmanLea with 10), because JVM memory follows heap growth and stream length, not model size, and
+  MOA's model-size column is 0 for these learners.
 
 ## Status of the first full run (vast.ai, 2026-11)
 
