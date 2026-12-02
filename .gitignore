@@ -11,3 +11,5 @@ extra_data/*
 
 # Demonstration results packed by exp/run_demo.py pack; copied between machines, not committed.
 demo_results_*.tgz
+results/wandb_ledger.lock
+wandb/

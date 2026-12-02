@@ -24,6 +24,7 @@ Test without an account: WANDB_MODE=offline python3 exp/log_wandb.py ... (nothin
 """
 
 import argparse
+import fcntl
 import json
 from pathlib import Path
 
@@ -78,8 +79,15 @@ def main(argv=None):
                            if str(v).startswith("http") or k not in ledger})
 
     def remember(key, run):
+        """Add one link. Two uploads may run at once (e.g. E1-E5 and D-*), so the file is locked,
+        re-read and merged before it is written."""
         ledger[key] = run.url if getattr(run, "url", None) else f"offline:{run.id}"
-        ledger_path.write_text(json.dumps(ledger, indent=1, sort_keys=True))
+        with open(ledger_path.with_suffix(".lock"), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            current = json.loads(ledger_path.read_text()) if ledger_path.is_file() else {}
+            current.update({k: v for k, v in ledger.items() if str(v).startswith("http") or k not in current})
+            ledger.update(current)
+            ledger_path.write_text(json.dumps(current, indent=1, sort_keys=True))
 
     if args.what == "runs":
         for folder, record in load_records(args.results, exps):
