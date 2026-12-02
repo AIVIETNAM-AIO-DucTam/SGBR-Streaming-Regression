@@ -23,7 +23,8 @@ different machines; their folders merge by unpacking the archives from "pack" in
   w2-profile  Weakness 2(c). Sgb(Oza) and Oza(Sgbt) under Java Flight Recorder; profile_top.csv lists
               the share of CPU samples per method.
   build       Compile java/src into <work>/sgbrdemo/sgbrdemo.jar (done automatically when needed).
-  pack        Put results/raw/D-* into demo_results_<host>_<date>.tgz, to copy to another machine.
+  pack        Put results/raw/D-* (and the W&B ledger, if any) into demo_results_<host>_<date>.tgz,
+              to copy to another machine.
 
 Usage (Linux or WSL, after exp/toolchain.py):
   python3 exp/run_demo.py w1 --datasets abalone bike --jobs 4
@@ -298,10 +299,16 @@ def pack(results):
     if not folders:
         print("No results/raw/D-* folders yet.")
         return 1
-    name = f"demo_results_{socket.gethostname()}_{datetime.datetime.now():%Y%m%d_%H%M}.tgz"
+    stamp = f"{socket.gethostname()}_{datetime.datetime.now():%Y%m%d_%H%M}"
+    name = f"demo_results_{stamp}.tgz"
+    ledger = results / "wandb_ledger.json"
     with tarfile.open(name, "w:gz") as archive:
         for folder in folders:
             archive.add(folder, arcname=f"results/raw/{folder.name}")
+        if ledger.is_file():
+            # W&B links of the runs uploaded from this machine, under a name that cannot overwrite the
+            # other machine's ledger; exp/log_wandb.py merges results/wandb_ledger_*.json.
+            archive.add(ledger, arcname=f"results/wandb_ledger_{stamp}.json")
     print("wrote", name, "- unpack it in the repository folder of the machine that collects the results")
     return 0
 

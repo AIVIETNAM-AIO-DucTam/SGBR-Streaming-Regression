@@ -11,7 +11,9 @@ Two kinds of W&B runs, kept apart by tags:
 Tags: "reproduction" for E1-E5, "demonstration" plus "demo-w1" / "demo-w2" for D-*.
 
 What has been logged is kept in results/wandb_ledger.json (key -> run URL), so an interrupted upload
-continues where it stopped and the ledger is the list of links to cite. Only records with status
+continues where it stopped and the ledger is the list of links to cite. Ledgers from other machines,
+unpacked as results/wandb_ledger_<host>_<date>.json, are merged in first, so several people can upload
+their own runs and the runs are not uploaded twice. Only records with status
 "completed" are logged.
 
 Setup once: pip install wandb && wandb login   (in ~/sgbr/venv; the project must be public)
@@ -67,7 +69,13 @@ def main(argv=None):
 
     exps = args.exp or sorted(p.name for p in (args.results / "raw").iterdir() if p.is_dir())
     ledger_path = args.results / "wandb_ledger.json"
-    ledger = json.loads(ledger_path.read_text()) if ledger_path.is_file() else {}
+    ledger = {}
+    # Ledgers packed on other machines (exp/run_demo.py pack) are merged in, so their runs are not
+    # uploaded twice and results/wandb_ledger.json ends up with every link.
+    for path in sorted(args.results.glob("wandb_ledger_*.json")) + [ledger_path]:
+        if path.is_file():
+            ledger.update({k: v for k, v in json.loads(path.read_text()).items()
+                           if str(v).startswith("http") or k not in ledger})
 
     def remember(key, run):
         ledger[key] = run.url if getattr(run, "url", None) else f"offline:{run.id}"
