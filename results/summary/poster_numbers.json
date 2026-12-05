@@ -1,0 +1,328 @@
+{
+ "D-W1": {
+  "per_lr": {
+   "0.25": {
+    "datasets": 10,
+    "mean_ratio": 3.7289431620722318,
+    "theory_ratio": 3.7747459411621094,
+    "mean_r2_as_coded": -48.282358453531984,
+    "mean_r2_lr_at_prediction": 0.6598789432127945
+   },
+   "0.5": {
+    "datasets": 10,
+    "mean_ratio": 1.9789977604213227,
+    "theory_ratio": 1.998046875,
+    "mean_r2_as_coded": -5.6968696812566915,
+    "mean_r2_lr_at_prediction": 0.7282823984528345
+   },
+   "1": {
+    "datasets": 10,
+    "mean_ratio": 0.9887232406375631,
+    "theory_ratio": 1.0,
+    "mean_r2_as_coded": 0.7255316076612297,
+    "mean_r2_lr_at_prediction": 0.7255316076612297
+   },
+   "1.5": {
+    "datasets": 10,
+    "mean_ratio": 0.6586534693569677,
+    "theory_ratio": 0.666015625,
+    "mean_r2_as_coded": -0.059350680722546234,
+    "mean_r2_lr_at_prediction": 0.6742930999192833
+   }
+  },
+  "runs": 200,
+  "source": "results/raw/D-W1, results/summary/demo_w1_runs.csv"
+ },
+ "D-W2a": {
+  "theory_calls_per_instance": 63.212055882855765,
+  "runs": [
+   {
+    "dataset": "House8L",
+    "method": "Oza(SGBT(FIRTDD))",
+    "seed": 1,
+    "calls_per_instance": 63.2518433988764,
+    "share_weight_not_1": 0.0,
+    "r2": 0.6013448120965912,
+    "e1_r2": 0.6013448120965912,
+    "run": "results/raw/D-W2count/House8L/Oza(SGBT(FIRTDD))/seed=1"
+   },
+   {
+    "dataset": "House8L",
+    "method": "SGBT(Oza(FIRTDD))",
+    "seed": 1,
+    "calls_per_instance": 63.2518433988764,
+    "share_weight_not_1": 0.4173530493432237,
+    "r2": 0.5751394206755093,
+    "e1_r2": 0.5751394206755093,
+    "run": "results/raw/D-W2count/House8L/SGBT(Oza(FIRTDD))/seed=1"
+   },
+   {
+    "dataset": "abalone",
+    "method": "Oza(SGBT(FIRTDD))",
+    "seed": 1,
+    "calls_per_instance": 63.271046815350616,
+    "share_weight_not_1": 0.0,
+    "r2": 0.4540173162990555,
+    "e1_r2": 0.4540173162990555,
+    "run": "results/raw/D-W2count/abalone/Oza(SGBT(FIRTDD))/seed=1"
+   },
+   {
+    "dataset": "abalone",
+    "method": "SGBT(Oza(FIRTDD))",
+    "seed": 1,
+    "calls_per_instance": 63.271046815350616,
+    "share_weight_not_1": 0.41340107970784373,
+    "r2": 0.4768880181324301,
+    "e1_r2": 0.4768880181324301,
+    "run": "results/raw/D-W2count/abalone/SGBT(Oza(FIRTDD))/seed=1"
+   },
+   {
+    "dataset": "bike",
+    "method": "Oza(SGBT(FIRTDD))",
+    "seed": 1,
+    "calls_per_instance": 63.38511997238046,
+    "share_weight_not_1": 0.0,
+    "r2": 0.9318289494414456,
+    "e1_r2": 0.9318289494414456,
+    "run": "results/raw/D-W2count/bike/Oza(SGBT(FIRTDD))/seed=1"
+   },
+   {
+    "dataset": "bike",
+    "method": "SGBT(Oza(FIRTDD))",
+    "seed": 1,
+    "calls_per_instance": 63.38511997238046,
+    "share_weight_not_1": 0.4167324818214004,
+    "r2": 0.9349686666169326,
+    "e1_r2": 0.9349686666169326,
+    "run": "results/raw/D-W2count/bike/SGBT(Oza(FIRTDD))/seed=1"
+   }
+  ]
+ },
+ "D-W2b": {
+  "per_dataset": {
+   "House8L": {
+    "seeds": 5,
+    "wall_base": 67.5436004638672,
+    "wall_repeat": 87.90139923095703,
+    "ratio": 1.3015168929697827,
+    "r2_base": 0.5957762154723294,
+    "r2_repeat": 0.5865379434307859,
+    "delta_r2": -0.009238272041543571
+   },
+   "MetroTraffic": {
+    "seeds": 5,
+    "wall_base": 36.877200317382815,
+    "wall_repeat": 41.572000122070314,
+    "ratio": 1.126826198284163,
+    "r2_base": 0.24343396645595256,
+    "r2_repeat": 0.27079078867053746,
+    "delta_r2": 0.027356822214584887
+   },
+   "abalone": {
+    "seeds": 5,
+    "wall_base": 5.743199825286865,
+    "wall_repeat": 7.3158000946044925,
+    "ratio": 1.2741214550106974,
+    "r2_base": 0.4611167552573712,
+    "r2_repeat": 0.5215063466948578,
+    "delta_r2": 0.06038959143748666
+   },
+   "ailerons": {
+    "seeds": 5,
+    "wall_base": 47.719000244140624,
+    "wall_repeat": 64.73279876708985,
+    "ratio": 1.357219237117828,
+    "r2_base": 0.764269055643938,
+    "r2_repeat": 0.7751792303234801,
+    "delta_r2": 0.010910174679542162
+   },
+   "bike": {
+    "seeds": 5,
+    "wall_base": 18.443000030517577,
+    "wall_repeat": 23.737799835205077,
+    "ratio": 1.2872803276260079,
+    "r2_base": 0.9316733179232148,
+    "r2_repeat": 0.9297564597397457,
+    "delta_r2": -0.0019168581834690724
+   },
+   "elevators": {
+    "seeds": 5,
+    "wall_base": 40.83100051879883,
+    "wall_repeat": 49.572200775146484,
+    "ratio": 1.214102876473006,
+    "r2_base": 0.7023017810912103,
+    "r2_repeat": 0.7040062631347308,
+    "delta_r2": 0.0017044820435205832
+   }
+  },
+  "source": "results/raw/D-W2repeat"
+ },
+ "D-W2c": {
+  "House8L|Oza(SGBT(FIRTDD))": {
+   "FIMTDD training": 0.40777619724988146,
+   "FIMTDD prediction": 0.10573731626363206,
+   "SGBT sub-instance building": 0.24798482693219534,
+   "Instance copies": 0.0,
+   "OzaBag member training": 0.541488857278331
+  },
+  "House8L|SGBT(Oza(FIRTDD))": {
+   "FIMTDD training": 0.6421861656703672,
+   "FIMTDD prediction": 0.23398804440649018,
+   "SGBT sub-instance building": 0.05721605465414176,
+   "Instance copies": 0.0008539709649871904,
+   "OzaBag member training": 0.6558497011101623
+  },
+  "abalone|Oza(SGBT(FIRTDD))": {
+   "FIMTDD training": 0.4359673024523161,
+   "FIMTDD prediction": 0.035422343324250684,
+   "SGBT sub-instance building": 0.335149863760218,
+   "Instance copies": 0.0,
+   "OzaBag member training": 0.6348773841961853
+  },
+  "abalone|SGBT(Oza(FIRTDD))": {
+   "FIMTDD training": 0.6538461538461539,
+   "FIMTDD prediction": 0.12980769230769232,
+   "SGBT sub-instance building": 0.14423076923076922,
+   "Instance copies": 0.0,
+   "OzaBag member training": 0.6634615384615384
+  }
+ },
+ "K2_E4": {
+  "target_mean_sd": {
+   "FriedmanGra": [
+    14.392749664890566,
+    4.9809963012996645
+   ],
+   "FriedmanGsg": [
+    14.401374469466864,
+    4.978593901972606
+   ],
+   "FriedmanLea": [
+    14.154169896978766,
+    5.405001508097106
+   ],
+   "House8L": [
+    50074.43978230337,
+    52842.31587657862
+   ],
+   "MetroTraffic": [
+    3259.8183553232097,
+    1986.8400614618865
+   ],
+   "abalone": [
+    10.066505927265421,
+    3.324490577603986
+   ],
+   "ailerons": [
+    -0.2421858529454528,
+    0.11327437459552973
+   ],
+   "bike": [
+    189.46308763450142,
+    181.3823804311691
+   ],
+   "elevators": [
+    0.021624977408276232,
+    0.006716871406372771
+   ],
+   "fried": [
+    14.40782856652253,
+    4.997091549738138
+   ],
+   "hyperA": [
+    31.174984907882493,
+    7.4824987823395075
+   ]
+  },
+  "lr0.5_f25": {
+   "datasets": 11,
+   "pearson_r": 0.9983920652882743,
+   "mean_abs_error": 0.5535910665661505,
+   "measured_below_theory": 0
+  },
+  "lr0.5_f75": {
+   "datasets": 11,
+   "pearson_r": 0.9993653474072126,
+   "mean_abs_error": 0.34215327559094405,
+   "measured_below_theory": 1
+  },
+  "lr0.5_f100": {
+   "datasets": 11,
+   "pearson_r": 0.9994924987977174,
+   "mean_abs_error": 0.2777896825192316,
+   "measured_below_theory": 1
+  },
+  "lr1.5_f25": {
+   "datasets": 11,
+   "pearson_r": 0.9735165682474343,
+   "mean_abs_error": 0.37630205349792833,
+   "measured_below_theory": 11
+  },
+  "lr1.5_f75": {
+   "datasets": 11,
+   "pearson_r": 0.9629560703473918,
+   "mean_abs_error": 0.24886753952239007,
+   "measured_below_theory": 11
+  },
+  "lr1.5_f100": {
+   "datasets": 11,
+   "pearson_r": 0.9653335629339581,
+   "mean_abs_error": 0.2368971440786207,
+   "measured_below_theory": 11
+  }
+ },
+ "K3_E1": {
+  "NZEnergy": {
+   "ours": 0.8182032630665528,
+   "paper_tab4": 2.8125
+  },
+  "ailerons": {
+   "ours": 1.7366131188231604,
+   "paper_tab4": 2.0545454545454547
+  },
+  "abalone": {
+   "ours": 1.8941047710548577,
+   "paper_tab4": 2.3157894736842106
+  },
+  "elevators": {
+   "ours": 1.9888412231928574,
+   "paper_tab4": 2.322222222222222
+  },
+  "DemandF": {
+   "ours": 2.1123045674940077,
+   "paper_tab4": 2.703752468729427
+  },
+  "FriedmanLea": {
+   "ours": 2.12135435048103,
+   "paper_tab4": 2.124231242312423
+  },
+  "House8L": {
+   "ours": 2.177495763451232,
+   "paper_tab4": 2.131782945736434
+  },
+  "bike": {
+   "ours": 2.2172549954159604,
+   "paper_tab4": 2.764705882352941
+  },
+  "fried": {
+   "ours": 2.3129561230658284,
+   "paper_tab4": 1.8928571428571428
+  },
+  "FriedmanGra": {
+   "ours": 2.933945339687668,
+   "paper_tab4": 2.174404015056462
+  },
+  "MetroTraffic": {
+   "ours": 3.754247603563093,
+   "paper_tab4": 3.393939393939394
+  },
+  "FriedmanGsg": {
+   "ours": 3.8871098638493806,
+   "paper_tab4": 2.1758793969849246
+  },
+  "hyperA": {
+   "ours": 4.1356237141777275,
+   "paper_tab4": 2.654531664770573
+  }
+ }
+}
